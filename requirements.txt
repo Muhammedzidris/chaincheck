@@ -1,0 +1,7 @@
+groq
+fi-instrumentation-otel
+traceai-groq
+ai-evaluation
+python-dotenv
+requests
+pytest
