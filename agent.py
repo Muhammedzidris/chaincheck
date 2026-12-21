@@ -108,6 +108,11 @@ def groundedness(context, answer, question):
     return {"passed": _passed(r.output), "output": r.output, "reason": r.reason}
 
 
+def is_refusal(answer):
+    """True only for a bare 'Not in the data' (any case, trailing punctuation allowed)."""
+    return answer.strip().strip(".!").strip().lower() == "not in the data"
+
+
 def run(token, question, blocks=5000, top=10, weak=False, do_eval=True, facts=None):
     """One question end to end. Returns a record of everything that happened."""
     with span("chaincheck") as root:
@@ -132,7 +137,12 @@ def run(token, question, blocks=5000, top=10, weak=False, do_eval=True, facts=No
 
         # A blocked answer is never shown, so the eval is only spent on survivors,
         # except in weak mode, where measuring every answer is the point.
-        if do_eval and FI_READY and blocked_by is None:
+        # A bare refusal makes no claim, so there is nothing to ground; some judges
+        # still mark it unsupported, which would block the agent's correct answer.
+        if is_refusal(answer):
+            rec["groundedness"] = {"passed": True, "output": "skipped",
+                                   "reason": "refusal: the answer makes no claim"}
+        elif do_eval and FI_READY and blocked_by is None:
             g = groundedness(context, answer, question)
             rec["groundedness"] = g
             if not g["passed"] and not weak:
