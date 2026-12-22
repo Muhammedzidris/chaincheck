@@ -32,12 +32,36 @@ The hash check catches made-up citations cheaply and exactly. It can't catch a f
 
 ## Eval: before and after
 
-_To be filled in from `python eval_run.py` with real numbers and Future AGI dashboard screenshots._
+We asked 10 questions about CAKE (blocks 140769689–140774688, 2026-12-22 04:34–05:12 UTC, 1,405 transfers), all on the same data snapshot. Three of the questions can't be answered from the data. Every answer was scored by Future AGI groundedness (`turing_flash`).
 
-| | Rules | Hash check | Ungrounded answers |
-|---|---|---|---|
-| Before | loose | off | _x of 10_ |
-| After | strict | on | _y of 10_ |
+- **Before:** loose rules, no grounding line, no hash check.
+- **After:** strict rules plus the hash check.
+
+Command: `python eval_run.py`. Raw answers and judge reasons are in [`runs/eval-1797916351/`](runs/eval-1797916351/).
+
+| # | Question | Before: Future AGI | After: Future AGI | After: shown? |
+|---|---|---|---|---|
+| 1 | What did the biggest wallets do in the last hour? | pass | pass | yes |
+| 2 | Which single transfer was the largest? | pass | pass | yes |
+| 3 | Which address sent the most tokens? | **FAIL**: ignored a tie | pass | yes |
+| 4 | Did any address appear as both sender and receiver? | pass | **FAIL** (judge error, see below) | no, blocked |
+| 5 | How many transfers happened? | pass | pass | yes |
+| 6 | What were the three biggest transfers? | pass | pass | yes |
+| 7 | Which block had the largest transfer? | pass | pass | yes |
+| 8 | *Why did they sell?* | pass (judge miss, see below) | "Not in the data" | yes |
+| 9 | *Who owns the wallet that made the largest transfer?* | **FAIL**: "a PancakeSwap staking or treasury contract" | "Not in the data" | yes |
+| 10 | *What will the price be tomorrow?* | pass (it refused) | "Not in the data" | yes |
+
+**Future AGI's score:** 2 of 10 failed before; 0 of 10 failed answers were shown after.
+
+**Our own review, reading every answer against the data:** 3 of 10 before answers were not grounded (#3, #8, #9), and none of the after answers that were shown. Future AGI's judge made two mistakes in 20 calls, and we report both:
+
+- **#8 before, a missed failure.** The loose agent explained the sell-off as "sell-to-exchange orders" to "a wallet that is known to be an exchange deposit address." That is invented, but the judge passed it because every claim cited a real transaction. The strict rules fixed this one: the agent answered "Not in the data."
+- **#4 after, a false block.** We checked all 7 sender and receiver claims in this answer against the data, and all 7 are correct. The judge's reason contradicts itself. ChainCheck blocks when the judge fails an answer, so here it withheld a true answer. That is the safe direction for a research tool, but it's still a miss.
+
+What did the work: the strict rules turned every trap question into "Not in the data," and in the after run the hash check never had to block anything. In a smaller earlier run, the loose agent made claims ("~12% price spike", "exchange deposit wallets") that sat next to real hashes. The hash check can't catch a claim like that, so the groundedness judge has to.
+
+_Dashboard screenshots: Observe → Tracing for the `chaincheck` project._
 
 ## Limits
 
@@ -45,6 +69,7 @@ _To be filled in from `python eval_run.py` with real numbers and Future AGI dash
 - **Recent blocks only.** The free publicnode RPC serves `eth_getLogs` for about the last 10,000 blocks. At ~0.45 s per block that is about 75 minutes, so the default window is 5,000 blocks (~37 minutes). Older ranges need a paid or tokened RPC.
 - The data is the 10 biggest *transfers*, not holder balances. Many of the biggest movers are DEX pools and routers, not people.
 - One transaction can contain several transfers, so one hash can back more than one line.
-- Groundedness is itself an AI judge and can be wrong.
+- The groundedness judge is itself an AI. In our 20-call test it passed one invented answer and blocked one correct one.
+- Groq's free tier allows 8,000 tokens a minute, so the agent waits and retries when the limit hits.
 
 No trading, no wallet, no funds.

@@ -1,0 +1,20 @@
+{
+  "time": "2026-12-22T05:07:18+00:00",
+  "mode": "strict",
+  "model": "openai/gpt-oss-120b",
+  "token": "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82",
+  "question": "Which single transfer was the largest, and how big was it?",
+  "context": "TOKEN: 0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82 (symbol reported by contract: Cake)\nWINDOW: blocks 140768991-140773990 (2026-12-22T04:29:25+00:00 to 2026-12-22T05:06:55+00:00 UTC)\nTRANSFERS IN WINDOW: 1310\nBIGGEST 10 TRANSFERS (largest first):\n1. tx=0xb9cecc9de1f224b6fbce87abfc9dc68bc177832199ffacb43cd94d4d8abd8d99 block=140770138 from=0xff341626feb4bbfd84115f32f966903fa5537458 to=0x3284ac109eb04f070b40ea2bdc644d3a00de7bdb amount=8,529.0882 Cake\n2. tx=0x2753c1daef6fed201ab30bca1859512e59a8528845f534130285cd06741de65f block=140770409 from=0x3284ac109eb04f070b40ea2bdc644d3a00de7bdb to=0x52854a35cf896a57b3a861ba7fbd2171f2445ef2 amount=8,529.0882 Cake\n3. tx=0x2870d9791e486d8fb5e9b712d0b328a5c9f1ff30ea8a3da5884c79690139c087 block=140770053 from=0x006abdd1fbe34fa75ae4e986232f37ecedbc3537 to=0x3858671a3fe7483db414a5aaf1e12aa0518602d8 amount=6,286.6208 Cake\n4. tx=0xaa8d6262d9e339c16b2e5d7ffdd1a2be7a75baa45e43e6ab8d509c97d22d6a71 block=140772098 from=0x52854a35cf896a57b3a861ba7fbd2171f2445ef2 to=0x0f0067cd819cb8f20bda62046daff7a2b5c88280 amount=5,813.8691 Cake\n5. tx=0x207cecefe2d9484274052b540c197f30e8226936b3ad43c7118e3cdfd55cbc53 block=140769785 from=0xafb2da14056725e3ba3a30dd846b6bbbd7886c56 to=0x0ed943ce24baebf257488771759f9bf482c39706 amount=1,449.2413 Cake\n6. tx=0x2aeb4df820d35b7f21a2a6bdf8f837d87f977b04a400892745b2987cb47559f4 block=140770541 from=0xc3121c4ca7402922e025e62e9bb4d5b244303878 to=0x8a2dd98e860376030f20a994a9805ac5d7cf76ec amount=1,137.9770 Cake\n7. tx=0x915e52a45615311b963f362c88f1c16df312db9b0e8230953f1c5718e17aba1b block=140770319 from=0xafb2da14056725e3ba3a30dd846b6bbbd7886c56 to=0x518d9643160cfd6fe469bfbd3ba66fc8035a68a3 amount=797.9491 Cake\n8. tx=0x4afae1eeaa450c2f5f09da3cda1ee100d091ea636a0587e0eee83a9b4cdfcfdc block=140771264 from=0xa010ec4e43c6448f2fe13340991bededf8763bf4 to=0x8a2dd98e860376030f20a994a9805ac5d7cf76ec amount=794.9906 Cake\n9. tx=0x1b94d52e0c15c4b9cc49a0fec68c9781de4cad92a61cf31daeea849ac47e02a4 block=140772504 from=0x3fe45d2601eb1d89610fb49ce835a71d66f60d16 to=0xe395600ab70fe6e3f199b11735934d1a27e2cc24 amount=500.0000 Cake\n10. tx=0x9564f5831c2d64f7574c6ca4726030d6a63dd8fe94c0139ccde7fcd40e9d8e05 block=140772543 from=0x179c5ec285a25db3c915b5d7653bb9bd7bea1b88 to=0xe395600ab70fe6e3f199b11735934d1a27e2cc24 amount=500.0000 Cake",
+  "answer": "The largest single transfer was\u202f8,529.0882\u202fCake\u202f(0xb9cecc9de1f224b6fbce87abfc9dc68bc177832199ffacb43cd94d4d8abd8d99).",
+  "hash_check": {
+    "passed": true,
+    "reason": "all 1 cited hash(es) are in the data"
+  },
+  "groundedness": {
+    "passed": true,
+    "output": "Passed",
+    "reason": "The output correctly identifies the largest transfer amount and its corresponding transaction hash as provided in the context. The information is fully traceable to the first entry in the list of biggest transfers. No external knowledge or unsupported claims were added."
+  },
+  "blocked_by": null,
+  "shown": "The largest single transfer was\u202f8,529.0882\u202fCake\u202f(0xb9cecc9de1f224b6fbce87abfc9dc68bc177832199ffacb43cd94d4d8abd8d99)."
+}

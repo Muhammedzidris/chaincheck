@@ -77,4 +77,5 @@ def main(token):
 if __name__ == "__main__":
     if not agent.FI_READY:
         sys.exit("Set FI_API_KEY and FI_SECRET_KEY in .env first: the experiment needs Future AGI.")
+    sys.stdout.reconfigure(encoding="utf-8")
     main(sys.argv[1] if len(sys.argv) > 1 else "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82")

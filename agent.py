@@ -28,7 +28,7 @@ if FI_READY:
     from traceai_groq import GroqInstrumentor
 
     trace_provider = register(project_type=ProjectType.OBSERVE, project_name="chaincheck",
-                              verbose=False)
+                              set_global_tracer_provider=True, verbose=False)
     GroqInstrumentor().instrument(tracer_provider=trace_provider)
     tracer = trace_provider.get_tracer("chaincheck")
 
@@ -69,16 +69,27 @@ def span(name):
 
 
 def ask_model(context, question, rules):
+    import time
+
+    from groq import RateLimitError
+
     with span("answer"):
-        reply = Groq().chat.completions.create(
-            model=GROQ_MODEL,
-            temperature=0,
-            messages=[
-                {"role": "system", "content": rules},
-                {"role": "user", "content": f"DATA:\n{context}\n\nQUESTION: {question}"},
-            ],
-        )
-        return reply.choices[0].message.content.strip()
+        for attempt in range(8):
+            try:
+                reply = Groq().chat.completions.create(
+                    model=GROQ_MODEL,
+                    temperature=0,
+                    messages=[
+                        {"role": "system", "content": rules},
+                        {"role": "user", "content": f"DATA:\n{context}\n\nQUESTION: {question}"},
+                    ],
+                )
+                return reply.choices[0].message.content.strip()
+            except RateLimitError:
+                # Groq's free tier is 8k tokens/min; wait for the minute window to roll over.
+                if attempt == 7:
+                    raise
+                time.sleep(15)
 
 
 def _passed(output):
@@ -176,6 +187,7 @@ def save(rec, folder="runs"):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # model output can hold non-cp1252 characters
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("token", help="BEP-20 token contract address on BSC")
     p.add_argument("question")
@@ -191,8 +203,9 @@ def main():
         print("(FI_API_KEY / FI_SECRET_KEY not set: tracing and groundedness are off)\n")
 
     rec = run(a.token, a.question, a.blocks, a.top, a.weak, not a.no_eval)
+    path = save(rec)
     print(render(rec))
-    print(f"\n(saved {save(rec)})")
+    print(f"\n(saved {path})")
     if tracer:
         trace_provider.force_flush()
 
