@@ -61,7 +61,21 @@ Command: `python eval_run.py`. Raw answers and judge reasons are in [`runs/eval-
 
 What did the work: the strict rules turned every trap question into "Not in the data," and in the after run the hash check never had to block anything. In a smaller earlier run, the loose agent made claims ("~12% price spike", "exchange deposit wallets") that sat next to real hashes. The hash check can't catch a claim like that, so the groundedness judge has to.
 
-_Dashboard screenshots: Observe → Tracing for the `chaincheck` project._
+### In the Future AGI dashboard
+
+Every question is one trace in the `chaincheck` project under **Observe → Tracing**. The loose and strict answers to the trap questions sit side by side: the loose agent apologises or invents something, and ChainCheck says "Not in the data."
+
+![Trace list in Future AGI](docs/traces.png)
+
+One strict trace: the `answer` step (the Groq call) and the `hash_check` step, with the question and the refusal.
+
+![A single ChainCheck trace](docs/trace-detail.png)
+
+The loose agent answering "Who owns the wallet that made the largest transfer?" It invents "associated with PancakeSwap's ecosystem – most likely a staking or treasury contract." Nothing in the data says that, and Future AGI's groundedness check failed it (#9 in the table above). The loose mode has no `hash_check` step.
+
+![A made-up answer, as traced](docs/trace-fail.png)
+
+The one red ERROR trace in the list is a run that hit Groq's free-tier rate limit (HTTP 429) before retries were added.
 
 ## Limits
 
